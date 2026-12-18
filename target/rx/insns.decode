@@ -294,6 +294,12 @@ ITOF		1111 1100 0100 01.. .... ....		@b3_rd_ld_ub
 # ITOF dsp[rs], rd
 ITOF		0000 0110 ..10 00.. 0001 0001 .... ....	@b4_rd_ldmi
 
+# UTOF dsp[rs].ub, rd (RXv2)
+# UTOF rs, rd
+UTOF		1111 1100 0101 01.. .... ....		@b3_rd_ld_ub
+# UTOF dsp[rs], rd
+UTOF		0000 0110 ..10 00.. 0001 0101 .... ....	@b4_rd_ldmi
+
 # JMP rs
 JMP		0111 1111 0000 rs:4			&jreg
 # JSR rs
@@ -410,18 +416,24 @@ MULHI		1111 1101 0000 0000 rs:4 rs2:4
 # MULLO rs, rs2
 MULLO		1111 1101 0000 0001 rs:4 rs2:4
 
-# MVFACHI rd
-MVFACHI		1111 1101 0001 1111 0000 rd:4
-# MVFACMI rd
-MVFACMI		1111 1101 0001 1111 0010 rd:4
+# MVFACHI #imm, Asrc, rd (RXv1: MVFACHI rd is #0, A0)
+MVFACHI		1111 1101 0001 111 i:1 a:1 m:1 00 rd:4
+# MVFACMI #imm, Asrc, rd
+MVFACMI		1111 1101 0001 111 i:1 a:1 m:1 10 rd:4
+# MVFACLO #imm, Asrc, rd (RXv2)
+MVFACLO		1111 1101 0001 111 i:1 a:1 m:1 01 rd:4
+# MVFACGU #imm, Asrc, rd (RXv2)
+MVFACGU		1111 1101 0001 111 i:1 a:1 m:1 11 rd:4
 
 # MVFC cr, rd
 MVFC		1111 1101 0110 1010 cr:4 rd:4
 
-# MVTACHI rs
-MVTACHI		1111 1101 0001 0111 0000 rs:4
-# MVTACLO rs
-MVTACLO		1111 1101 0001 0111 0001 rs:4
+# MVTACHI rs, Adest (RXv1: MVTACHI rs is A0)
+MVTACHI		1111 1101 0001 0111 a:1 000 rs:4
+# MVTACLO rs, Adest
+MVTACLO		1111 1101 0001 0111 a:1 001 rs:4
+# MVTACGU rs, Adest (RXv2)
+MVTACGU		1111 1101 0001 0111 a:1 011 rs:4
 
 # MVTC #imm, cr
 MVTC_i		1111 1101 0111 ..11 0000 cr:4		imm=%b3_li_10

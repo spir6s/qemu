@@ -1766,40 +1766,70 @@ static bool trans_MACLO(DisasContext *ctx, arg_MACLO *a)
     return true;
 }
 
-/* mvfachi rd */
+/* Shift of the RXv2 MVFAC* forms: 0, 1 or 2 bits.  */
+static int rx_mvfac_imm(int i, int m)
+{
+    return ((i ^ 1) << 1) | m;
+}
+
+static void rx_gen_mvfac(DisasContext *ctx, int rd, int a, int part, int imm)
+{
+    gen_helper_mvfac(cpu_regs[rd], tcg_env, tcg_constant_i32(a),
+                     tcg_constant_i32(part), tcg_constant_i32(imm));
+}
+
+static void rx_gen_mvtac(DisasContext *ctx, int rs, int a, int part)
+{
+    gen_helper_mvtac(tcg_env, tcg_constant_i32(a), tcg_constant_i32(part),
+                     cpu_regs[rs]);
+}
+
+/* mvfachi #imm, asrc, rd */
 static bool trans_MVFACHI(DisasContext *ctx, arg_MVFACHI *a)
 {
-    tcg_gen_extrh_i64_i32(cpu_regs[a->rd], cpu_acc);
+    rx_gen_mvfac(ctx, a->rd, a->a, 0, rx_mvfac_imm(a->i, a->m));
     return true;
 }
 
-/* mvfacmi rd */
+/* mvfacmi #imm, asrc, rd */
 static bool trans_MVFACMI(DisasContext *ctx, arg_MVFACMI *a)
 {
-    TCGv_i64 rd64;
-    rd64 = tcg_temp_new_i64();
-    tcg_gen_extract_i64(rd64, cpu_acc, 16, 32);
-    tcg_gen_extrl_i64_i32(cpu_regs[a->rd], rd64);
+    rx_gen_mvfac(ctx, a->rd, a->a, 2, rx_mvfac_imm(a->i, a->m));
     return true;
 }
 
-/* mvtachi rs */
+/* mvfaclo #imm, asrc, rd */
+static bool trans_MVFACLO(DisasContext *ctx, arg_MVFACLO *a)
+{
+    rx_gen_mvfac(ctx, a->rd, a->a, 1, rx_mvfac_imm(a->i, a->m));
+    return true;
+}
+
+/* mvfacgu #imm, asrc, rd */
+static bool trans_MVFACGU(DisasContext *ctx, arg_MVFACGU *a)
+{
+    rx_gen_mvfac(ctx, a->rd, a->a, 3, rx_mvfac_imm(a->i, a->m));
+    return true;
+}
+
+/* mvtachi rs, adest */
 static bool trans_MVTACHI(DisasContext *ctx, arg_MVTACHI *a)
 {
-    TCGv_i64 rs64;
-    rs64 = tcg_temp_new_i64();
-    tcg_gen_extu_i32_i64(rs64, cpu_regs[a->rs]);
-    tcg_gen_deposit_i64(cpu_acc, cpu_acc, rs64, 32, 32);
+    rx_gen_mvtac(ctx, a->rs, a->a, 0);
     return true;
 }
 
-/* mvtaclo rs */
+/* mvtaclo rs, adest */
 static bool trans_MVTACLO(DisasContext *ctx, arg_MVTACLO *a)
 {
-    TCGv_i64 rs64;
-    rs64 = tcg_temp_new_i64();
-    tcg_gen_extu_i32_i64(rs64, cpu_regs[a->rs]);
-    tcg_gen_deposit_i64(cpu_acc, cpu_acc, rs64, 0, 32);
+    rx_gen_mvtac(ctx, a->rs, a->a, 1);
+    return true;
+}
+
+/* mvtacgu rs, adest */
+static bool trans_MVTACGU(DisasContext *ctx, arg_MVTACGU *a)
+{
+    rx_gen_mvtac(ctx, a->rs, a->a, 3);
     return true;
 }
 
@@ -1899,6 +1929,17 @@ static bool trans_ITOF(DisasContext *ctx, arg_ITOF * a)
     mem = tcg_temp_new_i32();
     val = rx_load_source(ctx, mem, a->ld, a->mi, a->rs);
     gen_helper_itof(cpu_regs[a->rd], tcg_env, val);
+    return true;
+}
+
+/* utof rs, rd */
+/* utof dsp[rs], rd */
+static bool trans_UTOF(DisasContext *ctx, arg_UTOF * a)
+{
+    TCGv_i32 val, mem;
+    mem = tcg_temp_new_i32();
+    val = rx_load_source(ctx, mem, a->ld, a->mi, a->rs);
+    gen_helper_utof(cpu_regs[a->rd], tcg_env, val);
     return true;
 }
 

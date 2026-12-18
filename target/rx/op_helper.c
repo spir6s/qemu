@@ -196,6 +196,66 @@ float32 helper_itof(CPURXState *env, uint32_t t0)
     return ret;
 }
 
+float32 HELPER(utof)(CPURXState *env, uint32_t t0)
+{
+    float32 ret;
+    ret = uint32_to_float32(t0, &env->fp_status);
+    update_fpsw(env, ret, GETPC());
+    return ret;
+}
+
+/*
+ * Accumulator moves. An RXv2 accumulator is 72 bits wide: acc (A0) or acc1
+ * (A1) holds bits 63:0, accg[] bits 71:64. part selects the 32 bits moved:
+ * 0 bits 63:32, 1 bits 31:0, 2 bits 47:16 (from the accumulator only),
+ * 3 bits 71:64.
+ */
+void HELPER(mvtac)(CPURXState *env, uint32_t a, uint32_t part, uint32_t val)
+{
+    uint64_t *acc = a ? &env->acc1 : &env->acc;
+
+    switch (part) {
+    case 0:
+        *acc = deposit64(*acc, 32, 32, val);
+        /* Assumed: MVTACHI sign-extends into the guard bits. */
+        env->accg[a] = (val & 0x80000000) ? 0xff : 0;
+        break;
+    case 1:
+        *acc = deposit64(*acc, 0, 32, val);
+        break;
+    case 3:
+        env->accg[a] = val & 0xff;
+        break;
+    default:
+        g_assert_not_reached();
+    }
+}
+
+uint32_t HELPER(mvfac)(CPURXState *env, uint32_t a, uint32_t part,
+                       uint32_t imm)
+{
+    uint64_t lo = a ? env->acc1 : env->acc;
+    int64_t hi = (int8_t)env->accg[a];
+
+    /* Shift the 72-bit value left by imm (0 to 2), as the RXv2 forms do. */
+    if (imm) {
+        hi = (int64_t)(((uint64_t)hi << imm) | (lo >> (64 - imm)));
+        lo <<= imm;
+    }
+    switch (part) {
+    case 0:
+        return lo >> 32;
+    case 1:
+        return lo;
+    case 2:
+        return lo >> 16;
+    case 3:
+        return (int32_t)(int8_t)hi;
+    default:
+        g_assert_not_reached();
+    }
+}
+
 /* string operations */
 void helper_scmpu(CPURXState *env)
 {

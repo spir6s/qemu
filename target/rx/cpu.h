@@ -91,6 +91,9 @@ typedef struct CPUArchState {
     uint32_t fintv;
     uint32_t fpsw;
     uint64_t acc;
+    /* RXv2 second accumulator A1, and bits 71:64 of A0 and A1. */
+    uint64_t acc1;
+    uint32_t accg[2];
 
     /* Fields up to this point are cleared by a CPU reset */
     struct {} end_reset_fields;

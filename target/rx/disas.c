@@ -1045,31 +1045,53 @@ static bool trans_MACLO(DisasContext *ctx, arg_MACLO *a)
     return true;
 }
 
-/* mvfachi rd */
+/* mvfac* #imm, asrc, rd */
+static void prt_mvfac(DisasContext *ctx, const char *name, int i, int a, int m,
+                      int rd)
+{
+    prt("%s\t#%d, a%d, r%d", name, ((i ^ 1) << 1) | m, a, rd);
+}
+
 static bool trans_MVFACHI(DisasContext *ctx, arg_MVFACHI *a)
 {
-    prt("mvfachi\tr%d", a->rd);
+    prt_mvfac(ctx, "mvfachi", a->i, a->a, a->m, a->rd);
     return true;
 }
 
-/* mvfacmi rd */
 static bool trans_MVFACMI(DisasContext *ctx, arg_MVFACMI *a)
 {
-    prt("mvfacmi\tr%d", a->rd);
+    prt_mvfac(ctx, "mvfacmi", a->i, a->a, a->m, a->rd);
     return true;
 }
 
-/* mvtachi rs */
+static bool trans_MVFACLO(DisasContext *ctx, arg_MVFACLO *a)
+{
+    prt_mvfac(ctx, "mvfaclo", a->i, a->a, a->m, a->rd);
+    return true;
+}
+
+static bool trans_MVFACGU(DisasContext *ctx, arg_MVFACGU *a)
+{
+    prt_mvfac(ctx, "mvfacgu", a->i, a->a, a->m, a->rd);
+    return true;
+}
+
+/* mvtac* rs, adest */
 static bool trans_MVTACHI(DisasContext *ctx, arg_MVTACHI *a)
 {
-    prt("mvtachi\tr%d", a->rs);
+    prt("mvtachi\tr%d, a%d", a->rs, a->a);
     return true;
 }
 
-/* mvtaclo rs */
 static bool trans_MVTACLO(DisasContext *ctx, arg_MVTACLO *a)
 {
-    prt("mvtaclo\tr%d", a->rs);
+    prt("mvtaclo\tr%d, a%d", a->rs, a->a);
+    return true;
+}
+
+static bool trans_MVTACGU(DisasContext *ctx, arg_MVTACGU *a)
+{
+    prt("mvtacgu\tr%d, a%d", a->rs, a->a);
     return true;
 }
 
@@ -1190,6 +1212,12 @@ static bool trans_ROUND(DisasContext *ctx, arg_ROUND *a)
 static bool trans_ITOF(DisasContext *ctx, arg_ITOF *a)
 {
     prt_ldmi(ctx, "itof", a->ld, RX_IM_LONG, a->rs, a->rd);
+    return true;
+}
+
+static bool trans_UTOF(DisasContext *ctx, arg_UTOF *a)
+{
+    prt_ldmi(ctx, "utof", a->ld, RX_IM_LONG, a->rs, a->rd);
     return true;
 }
 
