@@ -767,7 +767,7 @@ static bool trans_SCCnd(DisasContext *ctx, arg_SCCnd *a)
         val = tcg_temp_new_i32();
         mem = tcg_temp_new_i32();
         tcg_gen_setcondi_i32(dc.cond, val, dc.value, 0);
-        addr = rx_index_addr(ctx, mem, a->sz, a->ld, a->rd);
+        addr = rx_index_addr(ctx, mem, a->ld, a->sz, a->rd);
         rx_gen_st(ctx, a->sz, val, addr);
     } else {
         tcg_gen_setcondi_i32(dc.cond, cpu_regs[a->rd], dc.value, 0);

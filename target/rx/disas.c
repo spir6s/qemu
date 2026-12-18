@@ -1413,7 +1413,7 @@ static bool trans_SCCnd(DisasContext *ctx, arg_SCCnd *a)
 {
     if (a->ld < 3) {
         char dsp[8];
-        rx_index_addr(ctx, dsp, a->sz, a->ld);
+        rx_index_addr(ctx, dsp, a->ld, a->sz);
         prt("sc%s.%c\t%s[r%d]", cond[a->cd], size[a->sz], dsp, a->rd);
     } else {
         prt("sc%s.%c\tr%d", cond[a->cd], size[a->sz], a->rd);
